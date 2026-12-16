@@ -24,7 +24,17 @@ jobs:
           gradle-version: "8.7"
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --console=plain > build.log 2>&1
+          code=$?
+          tail -n 15 build.log
+          if [ $code -ne 0 ]; then
+            grep -nE -A3 "^e: |error:|What went wrong|Execution failed" build.log | head -60 > errs.txt
+            msg=$(head -c 3500 errs.txt | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+            echo "::error title=Gradle build gagal::$msg"
+            exit $code
+          fi
 
       - name: Upload APK sebagai artifact
         uses: actions/upload-artifact@v4
