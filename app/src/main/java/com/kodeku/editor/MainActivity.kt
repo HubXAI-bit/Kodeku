@@ -73,6 +73,7 @@ class MainActivity : AppCompatActivity() {
     private var selectedDir: File? = null
     private val expanded = mutableSetOf<String>()
     private val entries = mutableListOf<File>()
+    private val etext: Editable get() = editor.text!!
     private val handler = Handler(Looper.getMainLooper())
     private val highlightTask = Runnable { highlight() }
 
@@ -174,7 +175,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun show(doc: Doc?) {
         current?.let {
-            it.text = editor.text.toString()
+            it.text = etext.toString()
             it.cursor = editor.selectionStart.coerceAtLeast(0)
         }
         current = doc
@@ -185,7 +186,7 @@ class MainActivity : AppCompatActivity() {
         lastLines = -1
         updateLineNumbers()
         highlight()
-        if (doc != null) editor.setSelection(doc.cursor.coerceIn(0, editor.text.length))
+        if (doc != null) editor.setSelection(doc.cursor.coerceIn(0, etext.length))
         renderTabs()
         updateStatus()
     }
@@ -223,7 +224,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun save(d: Doc? = current, announce: Boolean = true): Boolean {
         if (d == null) return false
-        if (d === current) d.text = editor.text.toString()
+        if (d === current) d.text = etext.toString()
         val f = d.file
         try {
             if (f != null) {
@@ -243,7 +244,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun closeDoc(d: Doc) {
-        if (d === current) d.text = editor.text.toString()
+        if (d === current) d.text = etext.toString()
         val doClose: () -> Unit = {
             val i = docs.indexOf(d)
             docs.remove(d)
@@ -309,7 +310,7 @@ class MainActivity : AppCompatActivity() {
     // ---------- Editor ----------
 
     private fun updateLineNumbers() {
-        val t = editor.text
+        val t = etext
         var n = 1
         for (i in 0 until t.length) if (t[i] == '\n') n++
         if (n != lastLines) {
@@ -321,7 +322,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateStatus() {
         val d = current
         if (d == null) { status.text = "KodeKu — siap"; return }
-        val t = editor.text
+        val t = etext
         val pos = editor.selectionStart.coerceIn(0, t.length)
         var line = 1
         var col = 1
@@ -349,7 +350,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun highlight() {
         val d = current ?: return
-        val t = editor.text
+        val t = etext
         for (s in t.getSpans(0, t.length, ForegroundColorSpan::class.java)) t.removeSpan(s)
         val ext = d.name.substringAfterLast('.', "").lowercase()
         if (t.length > 150_000 || ext == "txt") return
@@ -374,7 +375,7 @@ class MainActivity : AppCompatActivity() {
         if (current == null) return
         val a = editor.selectionStart.coerceAtLeast(0)
         val b = editor.selectionEnd.coerceAtLeast(0)
-        editor.text.replace(minOf(a, b), maxOf(a, b), s)
+        etext.replace(minOf(a, b), maxOf(a, b), s)
     }
 
     private fun buildExtraKeys() {
@@ -421,7 +422,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun findNext() {
         if (lastQuery.isEmpty()) return
-        val t = editor.text.toString()
+        val t = etext.toString()
         var i = t.indexOf(lastQuery, editor.selectionEnd.coerceAtLeast(0), ignoreCase = true)
         if (i < 0) i = t.indexOf(lastQuery, 0, ignoreCase = true)
         if (i < 0) { toast("Tidak ditemukan"); return }
@@ -431,7 +432,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun replaceAll(q: String, r: String) {
         if (q.isEmpty() || current == null) return
-        val t = editor.text.toString()
+        val t = etext.toString()
         val n = Regex(Regex.escape(q), RegexOption.IGNORE_CASE).findAll(t).count()
         editor.setText(t.replace(q, r, ignoreCase = true))
         toast("$n diganti")
