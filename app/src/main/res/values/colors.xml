@@ -1,0 +1,9 @@
+<resources>
+    <color name="bg">#1E1E1E</color>
+    <color name="titlebar">#323233</color>
+    <color name="tabbg">#252526</color>
+    <color name="sidebar">#252526</color>
+    <color name="fg">#D4D4D4</color>
+    <color name="linenum">#858585</color>
+    <color name="accent">#007ACC</color>
+</resources>
